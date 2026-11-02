@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           ChatGPT Claude-like Dark Theme
 @namespace      codex.local
-@version        0.4.12
+@version        0.4.13
 @description    Low-intrusion Stylus theme that makes ChatGPT dark mode feel closer to Claude's calm, narrow, warm dark layout. Supports the legacy web app (html.dark), the new web app (html[data-color-scheme="dark"]), and the logged-in app (html[data-theme="dark"]).
 @author         duro
 @match          https://chatgpt.com/*
@@ -133,9 +133,11 @@
   }
 
   /* ============ Sidebar ============ */
+  /* The fixed titlebar and its inner overlays use trailing-sidebar-width.
+     Exclude the whole titlebar so these layers cannot cover the Dot avatar. */
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) nav,
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) aside,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class*="sidebar"]:not([class*="sidebar-open"]):not([class*="sidebar-trigger"]):not([class*="data-app-shell-sidebar"]):not([class*="group/sidebar"]),
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class*="sidebar"]:not([data-app-shell-titlebar], [data-app-shell-titlebar] *):not([class*="sidebar-open"]):not([class*="sidebar-trigger"]):not([class*="data-app-shell-sidebar"]):not([class*="group/sidebar"]),
   html.dark .bg-token-sidebar-surface-primary,
   :is(html[data-color-scheme="dark"], html[data-theme="dark"]) [data-desktop-sidebar],
   :is(html[data-color-scheme="dark"], html[data-theme="dark"]) [data-octane-sidebar-pane],
@@ -870,6 +872,16 @@
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
     [data-thread-scroll-footer] > div.pointer-events-none[class~="bg-surface"][class~="bottom-0"] {
     background: var(--claude-page) !important;
+  }
+
+  /* Home moves the composer into a sticky solid base below the sm
+     breakpoint. The generic surface guard skips max-sm:bg-surface;
+     theme this base locally while keeping its native scroll occlusion. */
+  @media (width < 40rem) {
+    :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main
+      [class~="group/home-composer-layout"] [class~="max-sm:bg-surface"] {
+      background-color: var(--claude-page) !important;
+    }
   }
 
   /* Composer pill on the new frontends: paint the outer shell
