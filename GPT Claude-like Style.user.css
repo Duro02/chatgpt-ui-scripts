@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           ChatGPT Claude-like Dark Theme
 @namespace      codex.local
-@version        0.4.13
+@version        0.4.14
 @description    Low-intrusion Stylus theme that makes ChatGPT dark mode feel closer to Claude's calm, narrow, warm dark layout. Supports the legacy web app (html.dark), the new web app (html[data-color-scheme="dark"]), and the logged-in app (html[data-theme="dark"]).
 @author         duro
 @match          https://chatgpt.com/*
@@ -872,6 +872,21 @@
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
     [data-thread-scroll-footer] > div.pointer-events-none[class~="bg-surface"][class~="bottom-0"] {
     background: var(--claude-page) !important;
+  }
+
+  /* New thread footers paint the fade and solid base on their parent's
+     pseudo-elements. Match the direct footer relationship rather than
+     the generated CSS module name, retaining native anchor geometry.
+     This app-shell main surface uses the existing panel palette; match
+     that color without changing the conversation background. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
+    main[data-app-shell-main-surface] [data-thread-frame-scrollbar] > div.pointer-events-none:has(> [data-thread-scroll-footer])::before {
+    background: linear-gradient(to bottom, transparent, var(--claude-panel) calc(100% - var(--composer-radius, 28px))) !important;
+  }
+
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
+    main[data-app-shell-main-surface] [data-thread-frame-scrollbar] > div.pointer-events-none:has(> [data-thread-scroll-footer])::after {
+    background: var(--claude-panel) !important;
   }
 
   /* Home moves the composer into a sticky solid base below the sm
