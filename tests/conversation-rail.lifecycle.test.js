@@ -51,6 +51,25 @@ function fixture() {
 }
 async function run(){
   let f=fixture();let peakTargets=0;
+  // The new Dot profile reports activity/customization through its trigger.
+  // A cached inactive page can retain an expanded trigger of its own.
+  const header=f.d.createElement('header');
+  header.innerHTML='<button data-orbit-profile-trigger aria-expanded="false"></button><div data-app-shell-active-page="false"><button data-orbit-profile-trigger aria-expanded="true"></button></div>';
+  f.d.body.append(header);
+  await Promise.resolve();
+  const rail=f.d.querySelector('#duro-conversation-rail').shadowRoot;
+  const trigger=header.querySelector('button');
+  assert.ok(!rail.querySelector('nav').hidden,'cached profile does not hide active navigation');
+  rail.querySelector('.mark[data-key]').dispatchEvent(new f.w.Event('pointerover',{bubbles:true}));
+  assert.ok(!rail.querySelector('.preview').hidden);
+  trigger.setAttribute('aria-expanded','true');
+  await Promise.resolve();
+  assert.ok(rail.querySelector('nav').hidden && rail.querySelector('.preview').hidden,'Dot activity panel clears the floating navigation');
+  trigger.setAttribute('aria-expanded','false');
+  await Promise.resolve();
+  assert.ok(!rail.querySelector('nav').hidden,'closing the panel restores navigation');
+  f.close();
+  f=fixture();
   for(let i=0;i<100;i++){
     f.mount((i*7)%193,i%2===0);f.c.audit.bind();f.c.audit.refresh();const refs=f.c.audit.references();
     assert.equal(refs.cached,200,'metadata survives virtualization');assert.equal(refs.users,7);assert.equal(refs.answers,7);

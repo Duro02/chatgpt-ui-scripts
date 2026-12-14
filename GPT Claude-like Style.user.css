@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           ChatGPT Claude-like Dark Theme
 @namespace      codex.local
-@version        0.4.14
+@version        0.4.16
 @description    Low-intrusion Stylus theme that makes ChatGPT dark mode feel closer to Claude's calm, narrow, warm dark layout. Supports the legacy web app (html.dark), the new web app (html[data-color-scheme="dark"]), and the logged-in app (html[data-theme="dark"]).
 @author         duro
 @match          https://chatgpt.com/*
@@ -28,6 +28,8 @@
     --claude-code: #e8d6c1;
     --claude-inline-code-bg: rgba(255, 255, 255, 0.075);
     --claude-accent: #d7b98f;
+    --claude-selected: color-mix(in srgb, var(--claude-accent) 16%, var(--claude-page));
+    --claude-hover: rgba(255, 250, 240, 0.07);
     --claude-width: 760px;
     --claude-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", "Microsoft YaHei", "PingFang SC", sans-serif;
     --claude-prose-font: "Iowan Old Style", Charter, Georgia, "Times New Roman", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
@@ -112,32 +114,30 @@
     color: var(--claude-text) !important;
   }
 
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main :where(h1, h2, h3, h4, p, a, button, span, div, li):not(pre):not(code) {
+  /* Let code tokens, math and user bubbles inherit their own typefaces. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main :where(h1, h2, h3, h4, p, a, button, span, div, li):not(:where(pre *, code *, .cm-content, .cm-content *, .katex *, [data-user-message-bubble] *, [data-message-author-role="user"] *)) {
     font-family: var(--claude-prose-font) !important;
   }
 
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main :where([role="tab"], button[aria-selected], button[data-state]:not([data-state="closed"]):not([data-state="delayed-open"]):not([data-state="instant-open"]), a[aria-current]):hover {
-    background: #000000 !important;
-    background-color: #000000 !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
+  /* Open popovers and tooltip triggers also use data-state. Only tabs
+     should acquire a selected pill, and their keyboard ring must survive. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main [role="tab"]:not(:disabled, [aria-disabled="true"], [aria-selected="true"], [data-state="active"]):is(:hover, :focus-visible) {
+    background-color: var(--claude-hover) !important;
     color: var(--claude-text) !important;
   }
 
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main :where([role="tab"][aria-selected="true"], button[aria-selected="true"], button[data-state="active"], a[aria-current="page"]) {
-    background: #000000 !important;
-    background-color: #000000 !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main [role="tab"]:is([aria-selected="true"], [data-state="active"]) {
+    background-color: var(--claude-selected) !important;
     color: var(--claude-text) !important;
   }
 
   /* ============ Sidebar ============ */
-  /* The fixed titlebar and its inner overlays use trailing-sidebar-width.
-     Exclude the whole titlebar so these layers cannot cover the Dot avatar. */
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) nav,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) aside,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class*="sidebar"]:not([data-app-shell-titlebar], [data-app-shell-titlebar] *):not([class*="sidebar-open"]):not([class*="sidebar-trigger"]):not([class*="data-app-shell-sidebar"]):not([class*="group/sidebar"]),
+  /* "sidebar" occurs in layout variables, pseudo-element utilities and
+     individual rows. Paint only the shell, never the controls or main.
+     In-content asides include promotional cards with inverse buttons. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) :is(nav, aside):not(main *),
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) :is(.app-shell-left-panel, [data-sidebar-navigation-root], [data-app-navigation-rail]),
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) .app-shell-left-panel .absolute.inset-0.bg-surface,
   html.dark .bg-token-sidebar-surface-primary,
   :is(html[data-color-scheme="dark"], html[data-theme="dark"]) [data-desktop-sidebar],
   :is(html[data-color-scheme="dark"], html[data-theme="dark"]) [data-octane-sidebar-pane],
@@ -154,27 +154,26 @@
     background: transparent !important;
   }
 
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) nav a,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) aside a,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) nav button,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) aside button {
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) :is(nav, aside):not(main *) :is(a, button) {
     color: var(--claude-text-soft) !important;
     font-family: var(--claude-prose-font) !important;
-    border-radius: 7px !important;
   }
 
-  html.dark nav,
-  html.dark aside,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) nav :where(a, button, span, div, p):not(pre):not(code),
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) aside :where(a, button, span, div, p):not(pre):not(code) {
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) :is(nav, aside):not(main *) :where(span, div, p) {
     font-family: var(--claude-prose-font) !important;
   }
 
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) nav a:hover,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) aside a:hover,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) nav button:hover,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) aside button:hover {
-    background-color: var(--claude-sidebar-soft) !important;
+  /* The whole row owns the hit area, including the trailing menu.
+     Its nested link uses a stretched ::before and must stay clear. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) :is(nav, aside):not(main *) :is(a, button):not(.sidebar-item *, :disabled, [aria-disabled="true"]):hover,
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [data-sidebar-navigation-root] .sidebar-item:not(:where(.sidebar-item *)):where(:hover, :focus-visible, :has([aria-expanded="true"][aria-haspopup="menu"])) {
+    background-color: var(--claude-hover) !important;
+    color: var(--claude-text) !important;
+  }
+
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) :is([data-sidebar-navigation-root], [data-app-navigation-rail])
+    .sidebar-item:not(:where(.sidebar-item *)):is([aria-current="page"], .bg-secondary-ghost-hover, :has([aria-current="page"])) {
+    background-color: var(--claude-selected) !important;
     color: var(--claude-text) !important;
   }
 
@@ -198,7 +197,8 @@
 
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) .markdown,
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) .prose,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [data-message-author-role="assistant"] {
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [data-message-author-role="assistant"],
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main [data-response-body] [data-markdown-text-style="assistant-message"] {
     color: var(--claude-text) !important;
     font-family: var(--claude-prose-font) !important;
     font-size: 15px !important;
@@ -230,6 +230,15 @@
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main article > :last-child,
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main [data-markdown-text-style] > :last-child {
     margin-bottom: 0 !important;
+  }
+
+  /* Intelligent UI sets explicit 16/26 text on ordinary body paragraphs.
+     Preserve component sizes in captions, cards, headings and tables. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [data-response-body] [data-markdown-text-style="assistant-message"] :is(p[data-markdown-han-text], li):not(.claude-like-separator, blockquote *, table *),
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [data-response-body] [data-dil-response] > p[data-d-component="text"]:not([data-d-size], .claude-like-separator) {
+    color: var(--claude-text) !important;
+    font-size: 15px !important;
+    line-height: 1.68 !important;
   }
 
   /* ============ User bubbles ============ */
@@ -364,7 +373,7 @@
     font-size: 0 !important;
     height: 1px !important;
     line-height: 0 !important;
-    margin: 1.55em 0 !important;
+    margin: 1.45rem 0 !important;
     overflow: hidden !important;
     padding: 0 !important;
     position: relative !important;
@@ -711,7 +720,7 @@
   /* ============ Thinking/activity side panel and sources ============ */
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [role="complementary"],
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class*="right-0"][class*="border-l"],
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class*="border-l"][class*="overflow"] {
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class~="border-l"][class*="overflow"] {
     background-color: var(--claude-panel) !important;
     color: var(--claude-text-soft) !important;
     border-color: var(--claude-border-soft) !important;
@@ -727,13 +736,13 @@
 
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [role="complementary"] [class*="bg-black"],
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class*="right-0"][class*="border-l"] [class*="bg-black"],
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class*="border-l"][class*="overflow"] [class*="bg-black"] {
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class~="border-l"][class*="overflow"] [class*="bg-black"] {
     background-color: var(--claude-panel) !important;
   }
 
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [role="complementary"] [class*="bg-token"],
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class*="right-0"][class*="border-l"] [class*="bg-token"],
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class*="border-l"][class*="overflow"] [class*="bg-token"] {
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class~="border-l"][class*="overflow"] [class*="bg-token"] {
     background-color: var(--claude-surface) !important;
   }
 
@@ -805,14 +814,17 @@
     color: var(--claude-muted) !important;
   }
 
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) form button,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) .composer-parent button {
+  /* Preserve native send, stop and voice colors, shapes and disabled states. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
+    :is(form[data-composer-placement], form[data-type="unified-composer"], .composer-parent)
+    button:not(.bg-composer-primary, [data-testid="send-button"], [data-testid="stop-button"], [data-testid="composer-speech-button"]) {
     color: var(--claude-text-soft) !important;
     border-radius: 12px !important;
   }
 
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) form button:hover,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) .composer-parent button:hover {
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
+    :is(form[data-composer-placement], form[data-type="unified-composer"], .composer-parent)
+    button:not(.bg-composer-primary, [data-testid="send-button"], [data-testid="stop-button"], [data-testid="composer-speech-button"], :disabled, [aria-disabled="true"]):hover {
     background-color: rgba(255, 255, 255, 0.055) !important;
     color: var(--claude-text) !important;
   }
@@ -852,6 +864,23 @@
     box-shadow: none !important;
   }
 
+  /* Use the same local color for the conversation, its top fade and
+     bottom occlusion. Keep the native compact width and panel insets. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main[data-app-shell-main-surface] {
+    --thread-content-expanded-max-width: min(48rem, var(--claude-width));
+  }
+
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main[data-app-shell-main-surface]:has([data-request-input-activity-root]) {
+    --claude-thread-bg: var(--claude-panel);
+    background-color: var(--claude-thread-bg) !important;
+  }
+
+  /* Both the thread fade and the anchored Dot fade use currentColor. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [data-app-shell-fade],
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [data-app-shell-main-pane] .pointer-events-none.text-surface[class*="--app-shell-content-fade"] {
+    color: var(--claude-thread-bg, var(--claude-page)) !important;
+  }
+
   /* Scroll-edge fades above/below the message column */
   :is(html[data-color-scheme="dark"], html[data-theme="dark"]) div[class*="MainContentTopFade"] {
     background-image: linear-gradient(to bottom, var(--claude-page), rgba(31, 31, 30, 0)) !important;
@@ -880,12 +909,12 @@
      This app-shell main surface uses the existing panel palette; match
      that color without changing the conversation background. */
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
-    main[data-app-shell-main-surface] [data-thread-frame-scrollbar] > div.pointer-events-none:has(> [data-thread-scroll-footer])::before {
+    main[data-app-shell-main-surface] :is([data-thread-frame-scrollbar], [data-app-action-timeline-scroll], .thread-scroll-container) > div.pointer-events-none:has(> [data-thread-scroll-footer])::before {
     background: linear-gradient(to bottom, transparent, var(--claude-panel) calc(100% - var(--composer-radius, 28px))) !important;
   }
 
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
-    main[data-app-shell-main-surface] [data-thread-frame-scrollbar] > div.pointer-events-none:has(> [data-thread-scroll-footer])::after {
+    main[data-app-shell-main-surface] :is([data-thread-frame-scrollbar], [data-app-action-timeline-scroll], .thread-scroll-container) > div.pointer-events-none:has(> [data-thread-scroll-footer])::after {
     background: var(--claude-panel) !important;
   }
 
@@ -897,6 +926,11 @@
       [class~="group/home-composer-layout"] [class~="max-sm:bg-surface"] {
       background-color: var(--claude-page) !important;
     }
+  }
+
+  /* The project, file and plugin controls share an attached tray. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [data-composer-utility-rail].bg-background-composer-action-bar {
+    background-color: var(--claude-surface) !important;
   }
 
   /* Composer pill on the new frontends: paint the outer shell
@@ -926,13 +960,16 @@
      their own background override. Keep the slider palette local too;
      chart colors and primary send/stop buttons retain their own colors. */
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
-    [role="menu"][data-radix-menu-content][class*="ModelPickerDropdownContent-"] {
+    [role="menu"][data-radix-menu-content]:is([class*="ModelPickerDropdownContent-"], :has([data-model-picker-power-slider])) {
+    --blue-100: var(--claude-accent);
+    --blue-400: color-mix(in srgb, var(--claude-accent) 65%, var(--claude-surface));
     --model-picker-background: var(--claude-surface);
     color: var(--claude-text-soft) !important;
   }
 
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
     [data-model-picker-power-slider] {
+    --white: var(--claude-text);
     --color-chart-blue: color-mix(in srgb, var(--claude-accent) 65%, var(--claude-surface));
     --color-text: var(--claude-text-soft);
     --color-border: var(--claude-border-soft);
@@ -1043,9 +1080,30 @@
      (e.g. the settings page wraps its content in electron:bg-surface).
      Skip variant classes like hover:bg-surface / data-[..]:bg-surface:
      matching them would paint a hover-only surface permanently. */
-  :is(html[data-color-scheme="dark"], html[data-theme="dark"]) main [class*="bg-surface"]:not([class*=":bg-surface"]) {
+  :is(html[data-color-scheme="dark"], html[data-theme="dark"]) main .bg-surface:not([class*=":bg-surface"]) {
     background-color: var(--claude-page) !important;
     background-image: none !important;
+  }
+
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main .bg-surface-secondary {
+    background-color: var(--claude-surface) !important;
+  }
+
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main
+    :is(button, a):is(.bg-surface, .bg-surface-secondary)[class*="hover:bg-"]:not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible, [aria-expanded="true"]) {
+    background-color: var(--claude-surface-raised) !important;
+  }
+
+  /* Shared sticky search header on Space, Plugins and Tasks. The
+     backdrop is a pseudo-element even before the first scroll. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main [data-expand-search][data-sticky]::before {
+    background-color: var(--claude-page) !important;
+  }
+
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [data-summary-panel-variant] {
+    --color-surface-elevated-secondary: var(--claude-surface);
+    background-color: var(--claude-surface) !important;
+    color: var(--claude-text-soft) !important;
   }
 
   /* Space page (chatgpt.com/space): ghost-hover surfaces (selected tab
@@ -1068,6 +1126,29 @@
     background: var(--claude-page) !important;
   }
 
+  /* Security recommendations use the ghost hover fill even at rest.
+     Paint the card once and tint only the row being interacted with. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
+    [data-settings-panel] .bg-secondary-soft:has(> [class~="dark:bg-secondary-ghost-hover"]) {
+    background-color: var(--claude-surface) !important;
+    border-color: var(--claude-border-soft) !important;
+  }
+
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
+    [data-settings-panel] .bg-secondary-soft > [class~="dark:bg-secondary-ghost-hover"] {
+    background-color: transparent !important;
+  }
+
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
+    [data-settings-panel] .bg-secondary-soft > [class~="dark:bg-secondary-ghost-hover"]:is(:hover, :focus-within) {
+    background-color: var(--claude-hover) !important;
+  }
+
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
+    [data-settings-panel] .bg-secondary-soft > [class~="dark:bg-secondary-ghost-hover"]:not(:last-child)::after {
+    background-color: var(--claude-border-soft) !important;
+  }
+
   /* Settings filters fade over the scrolling content through ::after;
      the pseudo-element still uses the native near-black surface token. */
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
@@ -1082,17 +1163,14 @@
     background: var(--claude-page) !important;
   }
 
-  /* Per-message action icon row */
-  :is(html[data-color-scheme="dark"], html[data-theme="dark"]) [data-chatgpt-selection-message-id] button[aria-label] {
-    background-color: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-    color: rgba(240, 238, 230, 0.46) !important;
+  /* Current action rows are siblings of the response. Avoid treating
+     code copy, citations or other embedded controls as feedback icons. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) :is(.turn-action-controls, [data-chatgpt-selection-message-id] > [data-markdown-copy="exclude"]) button[aria-label] {
+    color: var(--claude-muted) !important;
   }
 
-  :is(html[data-color-scheme="dark"], html[data-theme="dark"]) [data-chatgpt-selection-message-id] button[aria-label]:hover {
-    background-color: rgba(255, 255, 255, 0.055) !important;
-    border-color: rgba(255, 255, 255, 0.045) !important;
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) .turn-action-controls button[aria-label]:is(:hover, :focus-visible, [aria-expanded="true"], [aria-pressed="true"]) {
+    background-color: var(--claude-hover) !important;
     color: var(--claude-text) !important;
   }
 
@@ -1113,18 +1191,12 @@
     background-image: none !important;
   }
 
-  /* The Button-* state layer (::before) uses a cold 10%-white tint; repaint
-     it warm — but only in chrome contexts (nav/header/rail/selected), not
-     globally: panel items (summary-panel rows, section toggles) implement
-     hover via ::before and a blanket rule would freeze them in the
-     hovered tint. */
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) nav button:not([class*="section-toggle"]):not([data-slot*="summary-panel"])::before,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) header button:not([class*="section-toggle"]):not([data-slot*="summary-panel"])::before,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class*="header"] button:not([class*="section-toggle"]):not([data-slot*="summary-panel"])::before,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class*="rail"] button:not([class*="section-toggle"]):not([data-slot*="summary-panel"])::before,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) button[data-selected]:not([class*="section-toggle"]):not([data-slot*="summary-panel"])::before {
-    background: rgba(255, 250, 240, 0.07) !important;
-    background-color: rgba(255, 250, 240, 0.07) !important;
+  /* Current sidebar rows stretch the action button's ::before over
+     the whole row. Only tint an actual ghost button state layer. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
+    :is(nav, header, [data-app-navigation-rail])
+    button[data-variant="ghost"]:is(:hover, :focus-visible, [aria-pressed="true"], [data-selected="true"])::before {
+    background-color: var(--claude-hover) !important;
   }
 
   /* Dots messaging app: the page-shell underlay is a near-black ::before
@@ -1132,7 +1204,7 @@
      shell-* header paints the same #0e0e0e ::before across the top ~77px
      (the big black bar). */
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class*="FullHeightPageSurfaceLayout"] > div::before,
-  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main div[class*="shell-"]::before,
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main div:is([class^="shell-"], [class*=" shell-"])::before,
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) [class~="group/orbit-profile"] [class~="before:mask-content-safe-area"]::before {
     background-color: var(--claude-page) !important;
     background-image: none !important;
@@ -1214,13 +1286,26 @@
     background-color: rgba(31, 31, 30, 0.94) !important;
   }
 
-  /* Dots messaging app: the composer's cosmetic horizontal overflow paints
-     a 12px native dark scrollbar along the bottom edge (color-scheme: dark
-     makes it near-black), and the app also gives .composer-wrap a 12px
-     solid #0e0e0e bottom border acting as a dark gap strip. */
+  /* Preserve the Dot's accent, but give white text enough contrast on
+     pale outgoing bubbles. Leave voice controls and attachment art alone. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"])
+    .messaging-root .message-row.self .message-bubble {
+    background-color: color-mix(in srgb, var(--messaging-outgoing-background, var(--claude-surface-raised)) 55%, var(--claude-user)) !important;
+    color: var(--claude-text) !important;
+  }
+
+  /* This bottom border is also the final strip of scroll occlusion.
+     A transparent border exposes moving text under the composer. */
   :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) .composer-wrap {
     overflow-x: hidden !important;
-    border-bottom-color: transparent !important;
+    border-bottom-color: var(--claude-page) !important;
+  }
+
+  /* Dot and tool landing pages use the same two-stop backdrop. Keep
+     its native transparency and position under multiline input. */
+  :is(html.dark, html[data-color-scheme="dark"], html[data-theme="dark"]) main .pointer-events-none.bottom-0.from-surface.via-surface {
+    --tw-gradient-from: var(--claude-thread-bg, var(--claude-page)) !important;
+    --tw-gradient-via: var(--claude-thread-bg, var(--claude-page)) !important;
   }
 
   /* The new Dot composer replaced .composer-wrap with a transcript

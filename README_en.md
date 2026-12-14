@@ -64,18 +64,21 @@ Recommended combinations:
 ### ChatGPT Claude-like Style
 
 - Warm-gray dark theme.
-- Narrower content reading width.
+- The wide layout caps the reading column and composer at 760px by default. Set `--claude-width` to a smaller value for a narrower column.
+- Sidebar rows and tabs distinguish selection from hover. The Work toolbar, reasoning menu and Dots panels use the same warm grays.
 - Claude-inspired visuals for text, code blocks, blockquotes, and dividers.
 
 ### ChatGPT Claude-like Separators
 
-Pairs with the theme to make dividers in responses more natural.
+Displays paragraphs made up of dashes as thin rules in replies. Skips drafts, user messages and paragraphs containing links, code, math or images.
 
 ### ChatGPT Conversation Rail
 
 Adds a right-side conversation node rail for ChatGPT and Dots. Click a node to jump to the corresponding question. Discovered nodes are retained for browsing when reopening the conversation, and you can search questions and answer summaries by keyword.
 
 As you scroll the conversation, the current question's mark grows longer and brighter in place.
+
+Opening the activity or customization panel in Dots dismisses the preview and hides the rail. Closing the panel restores the rail.
 
 ## License
 

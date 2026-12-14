@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Conversation Rail
 // @namespace    https://github.com/Duro02/chatgpt-ui-scripts
-// @version      0.4.14
+// @version      0.4.15
 // @description  Persistent conversation navigation with short marks, previews and on-demand history loading.
 // @author       duro
 // @license      MIT
@@ -1003,18 +1003,26 @@
 
     function syncProfile() {
       if (stopped) return;
-      const panels = isDots() ? [...doc.querySelectorAll('[data-orbit-profile]')] : [];
+      const panels = isDots() ? [...doc.querySelectorAll('[data-orbit-profile], [data-orbit-profile-trigger]')] : [];
       // The floating pane is outside the message list. Watch this small branch,
       // including dialog unmount/closing state, rather than the whole transcript.
       const candidates = isDots() ? [...doc.querySelectorAll('[class*="thread-floating-content-top-inset"][class*="right-0"]'), ...panels] : [];
       const targets = candidates.filter(node => !candidates.some(parent => parent !== node && parent.contains(node)));
       if (targets.length !== profileTargets.length || targets.some((node, i) => node !== profileTargets[i])) {
         profileObserver.disconnect();
-        for (const node of targets) profileObserver.observe(node, { childList:true, subtree:true, attributes:true,
-          attributeFilter:['data-state', 'hidden', 'aria-hidden'] });
+        for (const node of targets) {
+          const trigger = node.hasAttribute('data-orbit-profile-trigger');
+          profileObserver.observe(node, { childList:!trigger, subtree:!trigger, attributes:true,
+            attributeFilter:['data-state', 'hidden', 'aria-hidden', 'aria-expanded'] });
+        }
         profileTargets = targets;
       }
-      const blocked = panels.some(panel => panel.getAttribute('data-state') !== 'closed' && !panel.closest('[hidden], [aria-hidden="true"]'));
+      const blocked = panels.some(panel => {
+        const open = panel.hasAttribute('data-orbit-profile-trigger')
+          ? panel.getAttribute('aria-expanded') === 'true'
+          : panel.getAttribute('data-state') !== 'closed';
+        return open && !panel.closest('[hidden], [aria-hidden="true"], [data-app-shell-active-page="false"]');
+      });
       if (blocked === profileBlocked) return;
       profileBlocked = blocked;
       setAttribute(host, 'data-profile-open', blocked ? '' : null);
